@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dart - Guía Completa del Lenguaje</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* SF Pro Display Font */
+        @font-face {
+            font-family: 'SF Pro Display';
+            src: local('SF Pro Display'), local('SFProDisplay-Regular');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'SF Pro Display';
+            src: local('SF Pro Display Medium'), local('SFProDisplay-Medium');
+            font-weight: 500;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'SF Pro Display';
+            src: local('SF Pro Display Semibold'), local('SFProDisplay-Semibold');
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'SF Pro Display';
+            src: local('SF Pro Display Bold'), local('SFProDisplay-Bold');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'SF Pro Display';
+            src: local('SF Pro Display Heavy'), local('SFProDisplay-Heavy');
+            font-weight: 900;
+            font-style: normal;
+        }
+
+        :root {
+            --dart-blue: #00569E;
+            --dart-cyan: #00B5F8;
+            --dart-dark: #02569B;
+            --bg-primary: #0A0E27;
+            --bg-secondary: #151934;
+            --bg-tertiary: #1E2442;
+            --text-primary: #F9FAFB;
+            --text-secondary: #E5E7EB;
+            --accent-cyan-light: #47C5FB;
+            --accent-blue: #42A5F5;
+            --code-bg: #0D1426;
+            --code-keyword: #47C5FB;
+            --code-string: #E5E7EB;
+            --code-number: #F9FEFD;
+            --code-comment: #6C7A89;
+            --code-function: #10B981;
+            --code-error: #EF4444;
+            --code-danger: #B11226;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            font-feature-settings: 'kern' 1, 'liga' 1;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(0, 86, 158, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 181, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(71, 197, 251, 0.08) 0%, transparent 50%);
+            animation: floatBg 20s ease-in-out infinite;
+        }
+
+        @keyframes floatBg {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(-50px, 50px) rotate(5deg);
+            }
+
+            66% {
+                transform: translate(50px, -50px) rotate(-5deg);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* Header */
+        header {
+            padding: 80px 20px 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-container {
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .logo-container img {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container img:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .dart-logo {
+            font-size: 120px;
+            background: linear-gradient(135deg, var(--dart-cyan), var(--dart-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: -5px;
+            display: inline-block;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--dart-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: var(--text-secondary);
+            font-weight: 300;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Section */
+        section {
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 40px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--dart-cyan), var(--accent-cyan-light));
+            border-radius: 2px;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 181, 248, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 181, 248, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--dart-cyan);
+            box-shadow: 0 20px 60px rgba(0, 181, 248, 0.3);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--dart-cyan);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 15px;
+            padding: 35px;
+            margin: 30px 0;
+            overflow-x: auto;
+            border: 1px solid rgba(0, 181, 248, 0.15);
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .code-block::before {
+            content: 'Dart';
+            position: absolute;
+            top: 12px;
+            right: 25px;
+            font-size: 0.7rem;
+            color: var(--dart-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            background: rgba(0, 181, 248, 0.1);
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        pre {
+            margin: 0;
+            font-family: 'JetBrains Mono', 'JetBrains Mono NL', 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            font-weight: 400;
+            font-variant-ligatures: common-ligatures;
+            font-feature-settings: 'liga' 1, 'calt' 1;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'JetBrains Mono NL', 'Consolas', 'Monaco', monospace;
+            color: var(--text-primary);
+            font-weight: 400;
+            font-variant-ligatures: common-ligatures;
+            font-feature-settings: 'liga' 1, 'calt' 1;
+        }
+
+        .keyword {
+            color: var(--code-keyword);
+            font-weight: 600;
+        }
+
+        .string {
+            color: var(--code-string);
+        }
+
+        .number {
+            color: var(--code-number);
+            font-weight: 500;
+        }
+
+        .comment {
+            color: var(--code-comment);
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .function {
+            color: var(--code-function);
+            font-weight: 600;
+        }
+
+        /* Enhanced code blocks in exercises */
+        details .code-block {
+            margin-top: 20px;
+            border-left: 3px solid var(--dart-cyan);
+        }
+
+        details summary {
+            cursor: pointer;
+            user-select: none;
+            padding: 12px 20px;
+            background: rgba(0, 181, 248, 0.05);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        details summary:hover {
+            background: rgba(0, 181, 248, 0.1);
+            transform: translateX(5px);
+        }
+
+        details[open] summary {
+            margin-bottom: 20px;
+            background: rgba(0, 181, 248, 0.15);
+        }
+
+        /* Feature List */
+        .feature-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .feature-list li {
+            background: var(--bg-tertiary);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid var(--dart-cyan);
+            transition: all 0.3s ease;
+            position: relative;
+            padding-left: 60px;
+        }
+
+        .feature-list li::before {
+            content: '→';
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: var(--accent-cyan-light);
+            font-weight: 900;
+        }
+
+        .feature-list li:hover {
+            transform: translateX(10px);
+            border-left-color: var(--accent-cyan-light);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            border: 2px solid var(--dart-cyan);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 181, 248, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .info-box-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-box h3 {
+            color: var(--dart-cyan);
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        /* Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 40px 0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 20px;
+            text-align: left;
+        }
+
+        .comparison-table th {
+            background: var(--dart-dark);
+            color: var(--text-primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table tr {
+            background: var(--bg-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: var(--bg-tertiary);
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(0, 181, 248, 0.1);
+            transform: scale(1.02);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+            margin: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--dart-cyan), var(--accent-cyan-light));
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 50px;
+            width: calc(50% - 40px);
+        }
+
+        .timeline-item:nth-child(odd) {
+            margin-left: auto;
+            padding-left: 40px;
+        }
+
+        .timeline-item:nth-child(even) {
+            margin-right: auto;
+            padding-right: 40px;
+            text-align: right;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-cyan-light);
+            border-radius: 50%;
+            border: 4px solid var(--bg-primary);
+            box-shadow: 0 0 20px var(--accent-cyan-light);
+        }
+
+        .timeline-item:nth-child(odd)::before {
+            left: -10px;
+        }
+
+        .timeline-item:nth-child(even)::before {
+            right: -10px;
+        }
+
+        .timeline-content {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 181, 248, 0.2);
+        }
+
+        .timeline-content h4 {
+            color: var(--dart-cyan);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-secondary);
+            margin-top: 80px;
+            border-top: 2px solid var(--dart-cyan);
+        }
+
+        footer p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .footer-links {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--dart-cyan);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+        }
+
+        .footer-links a:hover {
+            border-color: var(--dart-cyan);
+            background: rgba(0, 181, 248, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(odd),
+            .timeline-item:nth-child(even) {
+                width: 100%;
+                padding-left: 60px !important;
+                padding-right: 0 !important;
+                text-align: left !important;
+            }
+
+            .timeline-item::before,
+            .timeline-item:nth-child(odd)::before,
+            .timeline-item:nth-child(even)::before {
+                left: 10px !important;
+                right: auto !important;
+            }
+        }
+
+        /* Scroll Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s;
+        }
+
+        .delay-6 {
+            animation-delay: 0.6s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+
+    <header>
+        <div class="logo-container">
+            <div class="dart-logo">DART</div>
+            <div style="margin-top: 30px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Dart-logo-icon.svg" alt="Dart Logo"
+                    style="width: 140px; height: 140px; display: block; margin: 0 auto; filter: drop-shadow(0 10px 30px rgba(0, 181, 248, 0.5)); animation: float 3s ease-in-out infinite;">
+            </div>
+            <p style="margin-top: 20px; font-size: 0.75rem; color: var(--text-secondary); opacity: 0.7;">
+            </p>
+        </div>
+        <h1>Guía Completa de Dart</h1>
+        <p class="subtitle">El lenguaje optimizado para construir aplicaciones multiplataforma</p>
+    </header>
+
+    <div class="container">
+        <!-- ¿Qué es Dart? -->
+        <section class="fade-in">
+            <h2 class="section-title">¿Qué es Dart?</h2>
+            <div class="info-box">
+                <div class="info-box-content">
+                    <h3>Un lenguaje moderno y potente</h3>
+                    <p>Dart es un lenguaje de programación de código abierto, optimizado para cliente, desarrollado por
+                        Google. Diseñado específicamente para crear aplicaciones rápidas en cualquier plataforma, es el
+                        lenguaje detrás de Flutter, el popular framework de desarrollo multiplataforma.</p>
+                    <br>
+                    <p>Dart combina lo mejor de los lenguajes modernos con una sintaxis familiar, siendo perfecto tanto
+                        para desarrolladores principiantes como experimentados. Su versatilidad permite crear
+                        aplicaciones móviles, web, de escritorio y del lado del servidor con una sola base de código.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Características Principales -->
+        <section class="fade-in delay-1">
+            <h2 class="section-title">Características Principales</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <h3>Compilación AOT y JIT</h3>
+                    <p>Dart ofrece compilación Ahead-of-Time para apps nativas rápidas y Just-in-Time para desarrollo
+                        con hot reload instantáneo.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Tipado Fuerte</h3>
+                    <p>Sistema de tipos sólido con inferencia inteligente que detecta errores antes de ejecutar el
+                        código, mejorando la calidad del software.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔄</div>
+                    <h3>Asincronía Nativa</h3>
+                    <p>Soporte integrado para async/await, Futures y Streams, facilitando la programación asíncrona y
+                        reactiva.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📦</div>
+                    <h3>Null Safety</h3>
+                    <p>Seguridad contra valores nulos incorporada en el lenguaje, eliminando una de las principales
+                        fuentes de errores en tiempo de ejecución.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h3>Alto Rendimiento</h3>
+                    <p>Optimizado para UI con recolección de basura generacional y compilación nativa para código
+                        eficiente.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3>Multiplataforma</h3>
+                    <p>Un único código base para móviles (iOS/Android), web, escritorio y backend, reduciendo tiempo y
+                        costos de desarrollo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sintaxis Básica -->
+        <section class="fade-in delay-2">
+            <h2 class="section-title">Sintaxis Básica</h2>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Hola Mundo</h3>
+
+            <div
+                style="background: var(--bg-tertiary); padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 3px solid var(--dart-cyan);">
+                <p style="font-size: 0.95rem; margin-bottom: 10px;"><strong>Leyenda de Colores del Código:</strong></p>
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">
+                    <span><span style="color: #47C5FB; font-weight: 600;">■</span> Keywords</span>
+                    <span><span style="color: #10B981; font-weight: 600;">■</span> Funciones</span>
+                    <span><span style="color: #E5E7EB;">■</span> Strings</span>
+                    <span><span style="color: #F9FEFD; font-weight: 500;">■</span> Números</span>
+                    <span><span style="color: #6C7A89; opacity: 0.8;">■</span> Comentarios</span>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <pre><code><span class="keyword">void</span> <span class="function">main</span>() {
+  <span class="function">print</span>(<span class="string">'¡Hola, Mundo!'</span>);
+}</code></pre>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Variables y Tipos</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Variables con tipo explícito</span>
+<span class="keyword">String</span> nombre = <span class="string">'Ana'</span>;
+<span class="keyword">int</span> edad = <span class="number">25</span>;
+<span class="keyword">double</span> altura = <span class="number">1.68</span>;
+<span class="keyword">bool</span> esEstudiante = <span class="keyword">true</span>;
+
+<span class="comment">// Inferencia de tipos con var</span>
+<span class="keyword">var</span> ciudad = <span class="string">'Medellín'</span>; <span class="comment">// Tipo String inferido</span>
+<span class="keyword">var</span> temperatura = <span class="number">24.5</span>; <span class="comment">// Tipo double inferido</span>
+
+<span class="comment">// Constantes</span>
+<span class="keyword">final</span> fechaNacimiento = <span class="string">'15/03/1998'</span>; <span class="comment">// En tiempo de ejecución</span>
+<span class="keyword">const</span> pi = <span class="number">3.14159</span>; <span class="comment">// En tiempo de compilación</span>
+
+<span class="comment">// Null Safety</span>
+<span class="keyword">String?</span> apellido; <span class="comment">// Puede ser null</span>
+<span class="keyword">String</span> nombre2 = <span class="string">'Carlos'</span>; <span class="comment">// No puede ser null</span></code></pre>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Funciones</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Función básica</span>
+<span class="keyword">int</span> <span class="function">sumar</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b) {
+  <span class="keyword">return</span> a + b;
+}
+
+<span class="comment">// Función con sintaxis de flecha</span>
+<span class="keyword">int</span> <span class="function">multiplicar</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b) => a * b;
+
+<span class="comment">// Parámetros nombrados</span>
+<span class="keyword">void</span> <span class="function">saludar</span>({<span class="keyword">required String</span> nombre, <span class="keyword">String</span> saludo = <span class="string">'Hola'</span>}) {
+  <span class="function">print</span>(<span class="string">'$saludo, $nombre!'</span>);
+}
+
+<span class="comment">// Parámetros opcionales</span>
+<span class="keyword">String</span> <span class="function">describir</span>(<span class="keyword">String</span> nombre, [<span class="keyword">int?</span> edad]) {
+  <span class="keyword">if</span> (edad != <span class="keyword">null</span>) {
+    <span class="keyword">return</span> <span class="string">'$nombre tiene $edad años'</span>;
+  }
+  <span class="keyword">return</span> <span class="string">'$nombre'</span>;
+}</code></pre>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Clases y Objetos</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Clase básica</span>
+<span class="keyword">class</span> Persona {
+  <span class="keyword">String</span> nombre;
+  <span class="keyword">int</span> edad;
+  
+  <span class="comment">// Constructor</span>
+  <span class="function">Persona</span>(<span class="keyword">this</span>.nombre, <span class="keyword">this</span>.edad);
+  
+  <span class="comment">// Constructor nombrado</span>
+  <span class="function">Persona.bebe</span>(<span class="keyword">this</span>.nombre) : edad = <span class="number">0</span>;
+  
+  <span class="comment">// Método</span>
+  <span class="keyword">void</span> <span class="function">presentarse</span>() {
+    <span class="function">print</span>(<span class="string">'Hola, soy $nombre y tengo $edad años'</span>);
+  }
+  
+  <span class="comment">// Getter</span>
+  <span class="keyword">bool</span> <span class="keyword">get</span> <span class="function">esMayorDeEdad</span> => edad >= <span class="number">18</span>;
+}
+
+<span class="comment">// Herencia</span>
+<span class="keyword">class</span> Estudiante <span class="keyword">extends</span> Persona {
+  <span class="keyword">String</span> universidad;
+  
+  <span class="function">Estudiante</span>(<span class="keyword">String</span> nombre, <span class="keyword">int</span> edad, <span class="keyword">this</span>.universidad) 
+    : <span class="keyword">super</span>(nombre, edad);
+  
+  <span class="keyword">@override</span>
+  <span class="keyword">void</span> <span class="function">presentarse</span>() {
+    <span class="keyword">super</span>.<span class="function">presentarse</span>();
+    <span class="function">print</span>(<span class="string">'Estudio en $universidad'</span>);
+  }
+}</code></pre>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Estructuras de Control</h3>
+
+            <h4 style="color: var(--accent-cyan-light); margin-top: 30px; font-size: 1.2rem;">Condicionales</h4>
+            <div class="code-block">
+                <pre><code><span class="comment">// If - Else</span>
+<span class="keyword">var</span> edad = <span class="number">18</span>;
+
+<span class="keyword">if</span> (edad >= <span class="number">18</span>) {
+  <span class="function">print</span>(<span class="string">'Eres mayor de edad'</span>);
+} <span class="keyword">else</span> {
+  <span class="function">print</span>(<span class="string">'Eres menor de edad'</span>);
+}
+
+<span class="comment">// If - Else if - Else</span>
+<span class="keyword">var</span> nota = <span class="number">85</span>;
+
+<span class="keyword">if</span> (nota >= <span class="number">90</span>) {
+  <span class="function">print</span>(<span class="string">'Excelente'</span>);
+} <span class="keyword">else if</span> (nota >= <span class="number">80</span>) {
+  <span class="function">print</span>(<span class="string">'Muy bien'</span>);
+} <span class="keyword">else if</span> (nota >= <span class="number">70</span>) {
+  <span class="function">print</span>(<span class="string">'Bien'</span>);
+} <span class="keyword">else</span> {
+  <span class="function">print</span>(<span class="string">'Necesitas mejorar'</span>);
+}
+
+<span class="comment">// Operador ternario</span>
+<span class="keyword">var</span> esPar = (numero % <span class="number">2</span> == <span class="number">0</span>) ? <span class="string">'Par'</span> : <span class="string">'Impar'</span>;
+
+<span class="comment">// Switch - Case</span>
+<span class="keyword">var</span> dia = <span class="number">3</span>;
+
+<span class="keyword">switch</span> (dia) {
+  <span class="keyword">case</span> <span class="number">1</span>:
+    <span class="function">print</span>(<span class="string">'Lunes'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">case</span> <span class="number">2</span>:
+    <span class="function">print</span>(<span class="string">'Martes'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">case</span> <span class="number">3</span>:
+    <span class="function">print</span>(<span class="string">'Miércoles'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">case</span> <span class="number">4</span>:
+    <span class="function">print</span>(<span class="string">'Jueves'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">case</span> <span class="number">5</span>:
+    <span class="function">print</span>(<span class="string">'Viernes'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">case</span> <span class="number">6</span>:
+  <span class="keyword">case</span> <span class="number">7</span>:
+    <span class="function">print</span>(<span class="string">'Fin de semana'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">default</span>:
+    <span class="function">print</span>(<span class="string">'Día inválido'</span>);
+}
+
+<span class="comment">// Switch con expresiones (Dart 3.0+)</span>
+<span class="keyword">var</span> resultado = <span class="keyword">switch</span> (nota) {
+  >= <span class="number">90</span> => <span class="string">'Excelente'</span>,
+  >= <span class="number">80</span> => <span class="string">'Muy bien'</span>,
+  >= <span class="number">70</span> => <span class="string">'Bien'</span>,
+  _ => <span class="string">'Necesitas mejorar'</span>
+};</code></pre>
+            </div>
+
+            <h4 style="color: var(--accent-cyan-light); margin-top: 30px; font-size: 1.2rem;">Bucles (Loops)</h4>
+            <div class="code-block">
+                <pre><code><span class="comment">// Bucle FOR tradicional</span>
+<span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i < <span class="number">5</span>; i++) {
+  <span class="function">print</span>(<span class="string">'Iteración $i'</span>);
+}
+
+<span class="comment">// FOR con paso diferente</span>
+<span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">10</span>; i >= <span class="number">0</span>; i -= <span class="number">2</span>) {
+  <span class="function">print</span>(<span class="string">'Cuenta regresiva: $i'</span>);
+}
+
+<span class="comment">// FOR-IN (iterar sobre colecciones)</span>
+<span class="keyword">var</span> frutas = [<span class="string">'Manzana'</span>, <span class="string">'Banana'</span>, <span class="string">'Naranja'</span>];
+
+<span class="keyword">for</span> (<span class="keyword">var</span> fruta <span class="keyword">in</span> frutas) {
+  <span class="function">print</span>(<span class="string">'Me gusta: $fruta'</span>);
+}
+
+<span class="comment">// FOR con índice usando asMap()</span>
+<span class="keyword">for</span> (<span class="keyword">var</span> entry <span class="keyword">in</span> frutas.<span class="function">asMap</span>().<span class="function">entries</span>) {
+  <span class="function">print</span>(<span class="string">'${entry.key}: ${entry.value}'</span>);
+}
+
+<span class="comment">// WHILE</span>
+<span class="keyword">var</span> contador = <span class="number">0</span>;
+
+<span class="keyword">while</span> (contador < <span class="number">5</span>) {
+  <span class="function">print</span>(<span class="string">'Contador: $contador'</span>);
+  contador++;
+}
+
+<span class="comment">// DO-WHILE (ejecuta al menos una vez)</span>
+<span class="keyword">var</span> x = <span class="number">10</span>;
+
+<span class="keyword">do</span> {
+  <span class="function">print</span>(<span class="string">'x = $x'</span>);
+  x--;
+} <span class="keyword">while</span> (x > <span class="number">5</span>);
+
+<span class="comment">// BREAK y CONTINUE</span>
+<span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i < <span class="number">10</span>; i++) {
+  <span class="keyword">if</span> (i == <span class="number">3</span>) {
+    <span class="keyword">continue</span>; <span class="comment">// Salta a la siguiente iteración</span>
+  }
+  <span class="keyword">if</span> (i == <span class="number">7</span>) {
+    <span class="keyword">break</span>; <span class="comment">// Sale del bucle</span>
+  }
+  <span class="function">print</span>(i);
+}
+
+<span class="comment">// forEach (método funcional)</span>
+frutas.<span class="function">forEach</span>((fruta) {
+  <span class="function">print</span>(<span class="string">'Fruta: $fruta'</span>);
+});
+
+<span class="comment">// Bucles con etiquetas (labels)</span>
+outerLoop: <span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i < <span class="number">3</span>; i++) {
+  <span class="keyword">for</span> (<span class="keyword">var</span> j = <span class="number">0</span>; j < <span class="number">3</span>; j++) {
+    <span class="keyword">if</span> (i == <span class="number">1</span> && j == <span class="number">1</span>) {
+      <span class="keyword">break</span> outerLoop; <span class="comment">// Sale del bucle externo</span>
+    }
+    <span class="function">print</span>(<span class="string">'i=$i, j=$j'</span>);
+  }
+}</code></pre>
+            </div>
+
+            <h4 style="color: var(--accent-cyan-light); margin-top: 30px; font-size: 1.2rem;">Operadores</h4>
+            <div class="code-block">
+                <pre><code><span class="comment">// Operadores aritméticos</span>
+<span class="keyword">var</span> a = <span class="number">10</span>;
+<span class="keyword">var</span> b = <span class="number">3</span>;
+
+<span class="function">print</span>(a + b);  <span class="comment">// Suma: 13</span>
+<span class="function">print</span>(a - b);  <span class="comment">// Resta: 7</span>
+<span class="function">print</span>(a * b);  <span class="comment">// Multiplicación: 30</span>
+<span class="function">print</span>(a / b);  <span class="comment">// División: 3.333...</span>
+<span class="function">print</span>(a ~/ b); <span class="comment">// División entera: 3</span>
+<span class="function">print</span>(a % b);  <span class="comment">// Módulo (residuo): 1</span>
+
+<span class="comment">// Operadores de incremento y decremento</span>
+<span class="keyword">var</span> x = <span class="number">5</span>;
+x++;         <span class="comment">// x = 6 (post-incremento)</span>
+++x;         <span class="comment">// x = 7 (pre-incremento)</span>
+x--;         <span class="comment">// x = 6 (post-decremento)</span>
+--x;         <span class="comment">// x = 5 (pre-decremento)</span>
+
+<span class="comment">// Operadores de comparación</span>
+<span class="function">print</span>(<span class="number">5</span> == <span class="number">5</span>);   <span class="comment">// Igual a: true</span>
+<span class="function">print</span>(<span class="number">5</span> != <span class="number">3</span>);   <span class="comment">// Diferente de: true</span>
+<span class="function">print</span>(<span class="number">5</span> > <span class="number">3</span>);    <span class="comment">// Mayor que: true</span>
+<span class="function">print</span>(<span class="number">5</span> < <span class="number">3</span>);    <span class="comment">// Menor que: false</span>
+<span class="function">print</span>(<span class="number">5</span> >= <span class="number">5</span>);   <span class="comment">// Mayor o igual: true</span>
+<span class="function">print</span>(<span class="number">5</span> <= <span class="number">3</span>);   <span class="comment">// Menor o igual: false</span>
+
+<span class="comment">// Operadores lógicos</span>
+<span class="keyword">var</span> esVerdadero = <span class="keyword">true</span>;
+<span class="keyword">var</span> esFalso = <span class="keyword">false</span>;
+
+<span class="function">print</span>(esVerdadero && esFalso);  <span class="comment">// AND: false</span>
+<span class="function">print</span>(esVerdadero || esFalso);  <span class="comment">// OR: true</span>
+<span class="function">print</span>(!esVerdadero);           <span class="comment">// NOT: false</span>
+
+<span class="comment">// Operadores de asignación</span>
+<span class="keyword">var</span> num = <span class="number">10</span>;
+num += <span class="number">5</span>;   <span class="comment">// num = num + 5 (15)</span>
+num -= <span class="number">3</span>;   <span class="comment">// num = num - 3 (12)</span>
+num *= <span class="number">2</span>;   <span class="comment">// num = num * 2 (24)</span>
+num ~/= <span class="number">4</span>;  <span class="comment">// num = num ~/ 4 (6)</span>
+num %= <span class="number">4</span>;   <span class="comment">// num = num % 4 (2)</span>
+
+<span class="comment">// Operadores de null</span>
+<span class="keyword">String?</span> nombre;
+<span class="keyword">String</span> saludo = nombre ?? <span class="string">'Invitado'</span>; <span class="comment">// Si es null, usa 'Invitado'</span>
+
+nombre ??= <span class="string">'Usuario'</span>; <span class="comment">// Asigna solo si es null</span>
+
+<span class="comment">// Operador de cascada (cascade)</span>
+<span class="keyword">var</span> lista = []
+  ..<span class="function">add</span>(<span class="number">1</span>)
+  ..<span class="function">add</span>(<span class="number">2</span>)
+  ..<span class="function">add</span>(<span class="number">3</span>)
+  ..<span class="function">addAll</span>([<span class="number">4</span>, <span class="number">5</span>]);
+
+<span class="comment">// Operador de acceso condicional</span>
+<span class="keyword">String?</span> texto;
+<span class="function">print</span>(texto?.<span class="function">length</span>); <span class="comment">// null (no lanza error)</span>
+
+texto = <span class="string">'Hola'</span>;
+<span class="function">print</span>(texto?.<span class="function">length</span>); <span class="comment">// 4</span>
+
+<span class="comment">// Operador is y is!</span>
+<span class="keyword">var</span> valor = <span class="number">42</span>;
+<span class="function">print</span>(valor <span class="keyword">is int</span>);     <span class="comment">// true</span>
+<span class="function">print</span>(valor <span class="keyword">is! String</span>); <span class="comment">// true</span></code></pre>
+            </div>
+
+            <h4 style="color: var(--accent-cyan-light); margin-top: 30px; font-size: 1.2rem;">Manejo de Excepciones</h4>
+            <div class="code-block">
+                <pre><code><span class="comment">// Try-Catch básico</span>
+<span class="keyword">try</span> {
+  <span class="keyword">var</span> resultado = <span class="number">10</span> ~/ <span class="number">0</span>; <span class="comment">// Error de división</span>
+  <span class="function">print</span>(resultado);
+} <span class="keyword">catch</span> (e) {
+  <span class="function">print</span>(<span class="string">'Error: $e'</span>);
+}
+
+<span class="comment">// Try-Catch con tipo específico</span>
+<span class="keyword">try</span> {
+  <span class="keyword">var</span> numero = <span class="keyword">int</span>.<span class="function">parse</span>(<span class="string">'abc'</span>);
+} <span class="keyword">on</span> FormatException <span class="keyword">catch</span> (e) {
+  <span class="function">print</span>(<span class="string">'Error de formato: $e'</span>);
+} <span class="keyword">catch</span> (e) {
+  <span class="function">print</span>(<span class="string">'Error desconocido: $e'</span>);
+}
+
+<span class="comment">// Try-Catch-Finally</span>
+<span class="keyword">try</span> {
+  <span class="function">print</span>(<span class="string">'Intentando...'</span>);
+  <span class="keyword">throw</span> <span class="function">Exception</span>(<span class="string">'Algo salió mal'</span>);
+} <span class="keyword">catch</span> (e) {
+  <span class="function">print</span>(<span class="string">'Error capturado: $e'</span>);
+} <span class="keyword">finally</span> {
+  <span class="function">print</span>(<span class="string">'Esto siempre se ejecuta'</span>);
+}
+
+<span class="comment">// Lanzar excepciones personalizadas</span>
+<span class="keyword">void</span> <span class="function">verificarEdad</span>(<span class="keyword">int</span> edad) {
+  <span class="keyword">if</span> (edad < <span class="number">18</span>) {
+    <span class="keyword">throw</span> <span class="function">Exception</span>(<span class="string">'Debes ser mayor de edad'</span>);
+  }
+  <span class="function">print</span>(<span class="string">'Acceso permitido'</span>);
+}
+
+<span class="comment">// Capturar stack trace</span>
+<span class="keyword">try</span> {
+  <span class="function">verificarEdad</span>(<span class="number">15</span>);
+} <span class="keyword">catch</span> (e, stackTrace) {
+  <span class="function">print</span>(<span class="string">'Error: $e'</span>);
+  <span class="function">print</span>(<span class="string">'Stack trace: $stackTrace'</span>);
+}
+
+<span class="comment">// Rethrow (relanzar excepción)</span>
+<span class="keyword">void</span> <span class="function">procesarDatos</span>() {
+  <span class="keyword">try</span> {
+    <span class="comment">// Código que puede fallar</span>
+    <span class="keyword">throw</span> <span class="function">Exception</span>(<span class="string">'Error de procesamiento'</span>);
+  } <span class="keyword">catch</span> (e) {
+    <span class="function">print</span>(<span class="string">'Registrando error...'</span>);
+    <span class="keyword">rethrow</span>; <span class="comment">// Relanza la excepción</span>
+  }
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- Colecciones -->
+        <section class="fade-in delay-3">
+            <h2 class="section-title">Colecciones</h2>
+
+            <div class="code-block">
+                <pre><code><span class="comment">// Listas (Arrays)</span>
+<span class="keyword">var</span> frutas = [<span class="string">'Manzana'</span>, <span class="string">'Banana'</span>, <span class="string">'Naranja'</span>];
+<span class="keyword">List</span>&lt;<span class="keyword">int</span>&gt; numeros = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+
+frutas.<span class="function">add</span>(<span class="string">'Pera'</span>);
+frutas.<span class="function">remove</span>(<span class="string">'Banana'</span>);
+<span class="function">print</span>(frutas[<span class="number">0</span>]); <span class="comment">// Acceso por índice</span>
+
+<span class="comment">// Sets (conjuntos únicos)</span>
+<span class="keyword">var</span> paises = {<span class="string">'Colombia'</span>, <span class="string">'Argentina'</span>, <span class="string">'Chile'</span>};
+paises.<span class="function">add</span>(<span class="string">'Colombia'</span>); <span class="comment">// No se duplica</span>
+
+<span class="comment">// Maps (diccionarios)</span>
+<span class="keyword">var</span> persona = {
+  <span class="string">'nombre'</span>: <span class="string">'Juan'</span>,
+  <span class="string">'edad'</span>: <span class="number">30</span>,
+  <span class="string">'ciudad'</span>: <span class="string">'Bogotá'</span>
+};
+
+<span class="keyword">Map</span>&lt;<span class="keyword">String</span>, <span class="keyword">dynamic</span>&gt; config = {
+  <span class="string">'puerto'</span>: <span class="number">8080</span>,
+  <span class="string">'host'</span>: <span class="string">'localhost'</span>,
+  <span class="string">'debug'</span>: <span class="keyword">true</span>
+};
+
+<span class="comment">// Operadores de colección</span>
+<span class="keyword">var</span> lista1 = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>];
+<span class="keyword">var</span> lista2 = [<span class="number">0</span>, ...lista1]; <span class="comment">// [0, 1, 2, 3] - Spread operator</span>
+<span class="keyword">var</span> lista3 = [
+  <span class="number">1</span>,
+  <span class="keyword">if</span> (lista1.<span class="function">length</span> > <span class="number">2</span>) <span class="number">999</span>, <span class="comment">// Condicional</span>
+  <span class="keyword">for</span> (<span class="keyword">var</span> i <span class="keyword">in</span> lista1) i * <span class="number">2</span> <span class="comment">// Bucle</span>
+];</code></pre>
+            </div>
+        </section>
+
+        <!-- Programación Asíncrona -->
+        <section class="fade-in delay-4">
+            <h2 class="section-title">Programación Asíncrona</h2>
+
+            <p style="color: var(--text-secondary); margin-bottom: 30px;">Dart tiene soporte nativo para programación
+                asíncrona, esencial para operaciones de red, lectura de archivos y otras tareas que no deben bloquear la
+                ejecución.</p>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Futures (Promesas)</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Future básico</span>
+<span class="keyword">Future</span>&lt;<span class="keyword">String</span>&gt; <span class="function">obtenerDatos</span>() <span class="keyword">async</span> {
+  <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">2</span>));
+  <span class="keyword">return</span> <span class="string">'Datos obtenidos'</span>;
+}
+
+<span class="comment">// Uso con async/await</span>
+<span class="keyword">void</span> <span class="function">main</span>() <span class="keyword">async</span> {
+  <span class="function">print</span>(<span class="string">'Iniciando...'</span>);
+  <span class="keyword">String</span> resultado = <span class="keyword">await</span> <span class="function">obtenerDatos</span>();
+  <span class="function">print</span>(resultado);
+}
+
+<span class="comment">// Manejo de errores</span>
+<span class="keyword">Future</span>&lt;<span class="keyword">void</span>&gt; <span class="function">fetchData</span>() <span class="keyword">async</span> {
+  <span class="keyword">try</span> {
+    <span class="keyword">var</span> datos = <span class="keyword">await</span> <span class="function">obtenerDatos</span>();
+    <span class="function">print</span>(datos);
+  } <span class="keyword">catch</span> (e) {
+    <span class="function">print</span>(<span class="string">'Error: $e'</span>);
+  } <span class="keyword">finally</span> {
+    <span class="function">print</span>(<span class="string">'Operación finalizada'</span>);
+  }
+}
+
+<span class="comment">// Múltiples Futures en paralelo</span>
+<span class="keyword">Future</span>&lt;<span class="keyword">void</span>&gt; <span class="function">cargarTodo</span>() <span class="keyword">async</span> {
+  <span class="keyword">var</span> resultados = <span class="keyword">await</span> Future.<span class="function">wait</span>([
+    <span class="function">obtenerUsuarios</span>(),
+    <span class="function">obtenerProductos</span>(),
+    <span class="function">obtenerOrdenes</span>(),
+  ]);
+  <span class="function">print</span>(<span class="string">'Todo cargado: $resultados'</span>);
+}</code></pre>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Streams (Flujos de datos)</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Stream básico</span>
+<span class="keyword">Stream</span>&lt;<span class="keyword">int</span>&gt; <span class="function">contador</span>() <span class="keyword">async*</span> {
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i <= <span class="number">5</span>; i++) {
+    <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">1</span>));
+    <span class="keyword">yield</span> i;
+  }
+}
+
+<span class="comment">// Escuchar un Stream</span>
+<span class="keyword">void</span> <span class="function">main</span>() <span class="keyword">async</span> {
+  <span class="keyword">await for</span> (<span class="keyword">var</span> valor <span class="keyword">in</span> <span class="function">contador</span>()) {
+    <span class="function">print</span>(<span class="string">'Valor: $valor'</span>);
+  }
+}
+
+<span class="comment">// Stream controller</span>
+<span class="keyword">import</span> <span class="string">'dart:async'</span>;
+
+<span class="keyword">final</span> controller = StreamController&lt;<span class="keyword">String</span>&gt;();
+
+controller.<span class="function">stream</span>.<span class="function">listen</span>(
+  (dato) => <span class="function">print</span>(<span class="string">'Recibido: $dato'</span>),
+  onError: (error) => <span class="function">print</span>(<span class="string">'Error: $error'</span>),
+  onDone: () => <span class="function">print</span>(<span class="string">'Stream cerrado'</span>),
+);
+
+controller.<span class="function">add</span>(<span class="string">'Hola'</span>);
+controller.<span class="function">add</span>(<span class="string">'Mundo'</span>);
+controller.<span class="function">close</span>();</code></pre>
+            </div>
+        </section>
+
+        <!-- Conceptos Avanzados -->
+        <section class="fade-in delay-5">
+            <h2 class="section-title">Conceptos Avanzados</h2>
+
+            <ul class="feature-list">
+                <li><strong>Mixins:</strong> Reutilización de código en múltiples jerarquías de clases sin herencia
+                    múltiple.</li>
+
+                <li><strong>Generics:</strong> Clases y funciones parametrizadas por tipos para mayor seguridad y
+                    reutilización.</li>
+
+                <li><strong>Extensions:</strong> Añade funcionalidad a clases existentes sin modificar su código fuente.
+                </li>
+
+                <li><strong>Isolates:</strong> Concurrencia real mediante hilos de ejecución aislados que no comparten
+                    memoria.</li>
+
+                <li><strong>Records:</strong> Estructuras de datos inmutables para agrupar valores relacionados sin
+                    definir clases.</li>
+
+                <li><strong>Pattern Matching:</strong> Coincidencia de patrones avanzada para desestructuración y
+                    control de flujo expresivo.</li>
+            </ul>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 50px; font-size: 1.5rem;">Ejemplo de Generics</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Clase genérica</span>
+<span class="keyword">class</span> Caja&lt;T&gt; {
+  T contenido;
+  
+  <span class="function">Caja</span>(<span class="keyword">this</span>.contenido);
+  
+  T <span class="function">obtener</span>() => contenido;
+  <span class="keyword">void</span> <span class="function">guardar</span>(T nuevo) => contenido = nuevo;
+}
+
+<span class="comment">// Uso</span>
+<span class="keyword">var</span> cajaTexto = Caja&lt;<span class="keyword">String</span>&gt;(<span class="string">'Hola'</span>);
+<span class="keyword">var</span> cajaNumero = Caja&lt;<span class="keyword">int</span>&gt;(<span class="number">42</span>);
+
+<span class="comment">// Función genérica</span>
+T <span class="function">primero</span>&lt;T&gt;(<span class="keyword">List</span>&lt;T&gt; lista) {
+  <span class="keyword">return</span> lista[<span class="number">0</span>];
+}</code></pre>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 40px; font-size: 1.5rem;">Ejemplo de Extension Methods</h3>
+            <div class="code-block">
+                <pre><code><span class="comment">// Extender la clase String</span>
+<span class="keyword">extension</span> StringExtension <span class="keyword">on</span> <span class="keyword">String</span> {
+  <span class="keyword">String</span> <span class="function">capitalizar</span>() {
+    <span class="keyword">if</span> (<span class="keyword">this</span>.<span class="function">isEmpty</span>) <span class="keyword">return this</span>;
+    <span class="keyword">return this</span>[<span class="number">0</span>].<span class="function">toUpperCase</span>() + <span class="keyword">this</span>.<span class="function">substring</span>(<span class="number">1</span>);
+  }
+  
+  <span class="keyword">bool</span> <span class="keyword">get</span> <span class="function">esEmail</span> => <span class="keyword">this</span>.<span class="function">contains</span>(<span class="string">'@'</span>) && <span class="keyword">this</span>.<span class="function">contains</span>(<span class="string">'.'</span>);
+}
+
+<span class="comment">// Uso</span>
+<span class="keyword">var</span> texto = <span class="string">'hola mundo'</span>;
+<span class="function">print</span>(texto.<span class="function">capitalizar</span>()); <span class="comment">// Hola mundo</span>
+<span class="function">print</span>(<span class="string">'<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="374352444377525a565e5b1954585a">[email&#160;protected]</a>'</span>.<span class="function">esEmail</span>); <span class="comment">// true</span></code></pre>
+            </div>
+        </section>
+
+        <!-- Ecosistema -->
+        <section class="fade-in delay-6">
+            <h2 class="section-title">Ecosistema y Herramientas</h2>
+
+            <div class="info-box">
+                <div class="info-box-content">
+                    <h3>Pub.dev - Gestor de Paquetes</h3>
+                    <p>Pub es el gestor de paquetes oficial de Dart. pub.dev es el repositorio donde se alojan miles de
+                        paquetes reutilizables que puedes integrar en tus proyectos.</p>
+                </div>
+            </div>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 50px; font-size: 1.5rem;">Herramientas Principales</h3>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Herramienta</th>
+                        <th>Descripción</th>
+                        <th>Uso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>dart</strong></td>
+                        <td>CLI principal de Dart</td>
+                        <td>Ejecutar, compilar y analizar código</td>
+                    </tr>
+                    <tr>
+                        <td><strong>pub</strong></td>
+                        <td>Gestor de dependencias</td>
+                        <td>Instalar y gestionar paquetes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>dartfmt</strong></td>
+                        <td>Formateador de código</td>
+                        <td>Mantener estilo consistente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>dartanalyzer</strong></td>
+                        <td>Analizador estático</td>
+                        <td>Detectar errores y advertencias</td>
+                    </tr>
+                    <tr>
+                        <td><strong>dartdoc</strong></td>
+                        <td>Generador de documentación</td>
+                        <td>Crear docs automáticas del código</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DevTools</strong></td>
+                        <td>Suite de debugging</td>
+                        <td>Perfilado, debugging y análisis</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="color: var(--dart-cyan); margin-top: 50px; font-size: 1.5rem;">Comandos Esenciales</h3>
+            <div class="code-block">
+                <pre><code><span class="comment"># Crear nuevo proyecto</span>
+dart create mi_proyecto
+
+<span class="comment"># Ejecutar aplicación</span>
+dart run
+
+<span class="comment"># Instalar dependencias</span>
+dart pub get
+
+<span class="comment"># Agregar dependencia</span>
+dart pub add http
+
+<span class="comment"># Actualizar dependencias</span>
+dart pub upgrade
+
+<span class="comment"># Analizar código</span>
+dart analyze
+
+<span class="comment"># Formatear código</span>
+dart format .
+
+<span class="comment"># Ejecutar tests</span>
+dart test
+
+<span class="comment"># Compilar a ejecutable nativo</span>
+dart compile exe bin/main.dart</code></pre>
+            </div>
+        </section>
+
+        <!-- Casos de Uso -->
+        <section class="fade-in">
+            <h2 class="section-title">¿Dónde se Usa Dart?</h2>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3>Desarrollo Móvil</h3>
+                    <p>Flutter + Dart es la combinación perfecta para crear apps móviles nativas para iOS y Android con
+                        una sola base de código. Usado por Google, Alibaba, BMW y miles de empresas.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3>Aplicaciones Web</h3>
+                    <p>Compila a JavaScript optimizado para crear aplicaciones web modernas y rápidas. También funciona
+                        con Flutter Web para UIs complejas.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">💻</div>
+                    <h3>Apps de Escritorio</h3>
+                    <p>Con Flutter Desktop, crea aplicaciones nativas para Windows, macOS y Linux con aspecto nativo y
+                        alto rendimiento.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⚙️</div>
+                    <h3>Backend y Servidores</h3>
+                    <p>Frameworks como Shelf y Aqueduct permiten crear APIs REST, servidores web y microservicios
+                        escalables del lado del servidor.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎮</div>
+                    <h3>Videojuegos</h3>
+                    <p>Con Flame engine y Flutter, puedes crear juegos 2D casuales multiplataforma con física,
+                        animaciones y gestión de estados.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3>IoT y Embedded</h3>
+                    <p>Dart puede ejecutarse en dispositivos embebidos y sistemas IoT, ofreciendo alto rendimiento con
+                        bajo consumo de recursos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historia -->
+        <section class="fade-in">
+            <h2 class="section-title">Historia de Dart</h2>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2011 - Nacimiento</h4>
+                        <p>Google presenta Dart en la conferencia GOTO. Diseñado como alternativa a JavaScript para
+                            desarrollo web estructurado.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2013 - Dart 1.0</h4>
+                        <p>Primera versión estable lanzada. Incluye VM, compilador a JavaScript y herramientas de
+                            desarrollo.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2015 - Flutter Aparece</h4>
+                        <p>Google presenta Sky (luego Flutter), framework multiplataforma que usa Dart como lenguaje
+                            principal.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2018 - Dart 2.0</h4>
+                        <p>Gran actualización con sistema de tipos más fuerte y optimizaciones para desarrollo móvil y
+                            web.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2021 - Null Safety</h4>
+                        <p>Dart 2.12 introduce sound null safety, eliminando errores de referencia nula en tiempo de
+                            compilación.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2023 - Dart 3.0</h4>
+                        <p>Introduce records, patterns, class modifiers y mejoras significativas en el lenguaje y
+                            rendimiento.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>2024-2025 - Presente</h4>
+                        <p>Dart continúa evolucionando con mejoras constantes, siendo el motor detrás de millones de
+                            apps Flutter.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ventajas -->
+        <section class="fade-in">
+            <h2 class="section-title">Ventajas de Dart</h2>
+
+            <ul class="feature-list">
+                <li><strong>Productividad Extrema:</strong> Hot reload permite ver cambios instantáneamente sin perder
+                    el estado de la aplicación.</li>
+
+                <li><strong>Rendimiento Nativo:</strong> Compilación AOT genera código máquina eficiente comparable a
+                    C++.</li>
+
+                <li><strong>Curva de Aprendizaje Suave:</strong> Sintaxis familiar para desarrolladores de JavaScript,
+                    Java, C# o TypeScript.</li>
+
+                <li><strong>Ecosistema Maduro:</strong> Miles de paquetes en pub.dev para cualquier necesidad: HTTP,
+                    base de datos, UI, etc.</li>
+
+                <li><strong>Documentación Excelente:</strong> Recursos oficiales completos con ejemplos, guías y
+                    tutoriales actualizados.</li>
+
+                <li><strong>Multiplataforma Real:</strong> Escribe una vez, ejecuta en móvil, web, escritorio y servidor
+                    sin cambios.</li>
+
+                <li><strong>Respaldado por Google:</strong> Desarrollo activo, actualizaciones constantes y soporte a
+                    largo plazo garantizado.</li>
+
+                <li><strong>Tooling Potente:</strong> IDEs con autocompletado inteligente, refactoring y debugging
+                    excepcional.</li>
+            </ul>
+        </section>
+
+        <!-- Recursos -->
+        <section class="fade-in">
+            <h2 class="section-title">Recursos para Aprender</h2>
+
+            <div class="info-box">
+                <div class="info-box-content">
+                    <h3>Comienza tu viaje con Dart</h3>
+                    <p style="margin-bottom: 30px;">Dart tiene una comunidad activa y abundantes recursos para
+                        desarrolladores de todos los niveles. Aquí te dejamos los mejores lugares para aprender:</p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div>
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 10px;">📚 Oficial</h4>
+                            <p style="font-size: 0.95rem;">dart.dev - Documentación oficial completa con tutoriales
+                                interactivos y ejemplos.</p>
+                        </div>
+
+                        <div>
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 10px;">🎓 Cursos</h4>
+                            <p style="font-size: 0.95rem;">Udemy, Coursera y YouTube ofrecen cursos gratuitos y de pago
+                                para todos los niveles.</p>
+                        </div>
+
+                        <div>
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 10px;">💬 Comunidad</h4>
+                            <p style="font-size: 0.95rem;">Stack Overflow, Reddit r/dartlang, Discord y foros oficiales
+                                para resolver dudas.</p>
+                        </div>
+
+                        <div>
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 10px;">🛠️ Práctica</h4>
+                            <p style="font-size: 0.95rem;">DartPad (dartpad.dev) es un editor en línea para experimentar
+                                sin instalación.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ejercicios Prácticos -->
+        <section class="fade-in">
+            <h2 class="section-title">Ejercicios para Practicar</h2>
+
+            <p style="color: var(--text-secondary); margin-bottom: 40px; font-size: 1.1rem;">
+                La mejor forma de aprender Dart es practicando. Aquí te presento ejercicios organizados por nivel de
+                dificultad para que puedas desarrollar tus habilidades paso a paso.
+            </p>
+
+            <!-- Nivel Principiante -->
+            <div class="info-box" style="margin-bottom: 50px;">
+                <div class="info-box-content">
+                    <h3 style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 2rem;">🌱</span>
+                        Nivel Principiante
+                    </h3>
+                    <p style="margin-bottom: 30px;">Ejercicios básicos para familiarizarte con la sintaxis y conceptos
+                        fundamentales.</p>
+
+                    <div style="display: grid; gap: 25px;">
+                        <!-- Ejercicio 1 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--accent-cyan-light);">
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px; font-size: 1.3rem;">1.
+                                Calculadora Básica</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Crear funciones para operaciones
+                                matemáticas básicas.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Crea funciones para sumar, restar, multiplicar y dividir</li>
+                                <li>Maneja la división por cero</li>
+                                <li>Usa parámetros tipados</li>
+                                <li>Prueba con diferentes números</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">double</span> <span class="function">sumar</span>(<span class="keyword">double</span> a, <span class="keyword">double</span> b) => a + b;
+<span class="keyword">double</span> <span class="function">restar</span>(<span class="keyword">double</span> a, <span class="keyword">double</span> b) => a - b;
+<span class="keyword">double</span> <span class="function">multiplicar</span>(<span class="keyword">double</span> a, <span class="keyword">double</span> b) => a * b;
+
+<span class="keyword">double?</span> <span class="function">dividir</span>(<span class="keyword">double</span> a, <span class="keyword">double</span> b) {
+  <span class="keyword">if</span> (b == <span class="number">0</span>) {
+    <span class="function">print</span>(<span class="string">'Error: División por cero'</span>);
+    <span class="keyword">return null</span>;
+  }
+  <span class="keyword">return</span> a / b;
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() {
+  <span class="function">print</span>(<span class="string">'Suma: ${<span class="function">sumar</span>(<span class="number">10</span>, <span class="number">5</span>)}'</span>);
+  <span class="function">print</span>(<span class="string">'División: ${<span class="function">dividir</span>(<span class="number">10</span>, <span class="number">2</span>)}'</span>);
+  <span class="function">print</span>(<span class="string">'División por cero: ${<span class="function">dividir</span>(<span class="number">10</span>, <span class="number">0</span>)}'</span>);
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Ejercicio 2 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--accent-cyan-light);">
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px; font-size: 1.3rem;">2.
+                                Verificador de Palíndromos</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Determinar si una palabra es un
+                                palíndromo.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Ignora mayúsculas y minúsculas</li>
+                                <li>Ignora espacios y caracteres especiales</li>
+                                <li>Retorna true o false</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">bool</span> <span class="function">esPalindromo</span>(<span class="keyword">String</span> texto) {
+  <span class="comment">// Limpiar el texto</span>
+  <span class="keyword">String</span> limpio = texto
+    .<span class="function">toLowerCase</span>()
+    .<span class="function">replaceAll</span>(<span class="function">RegExp</span>(<span class="string">r'[^a-z0-9]'</span>), <span class="string">''</span>);
+  
+  <span class="comment">// Comparar con su reverso</span>
+  <span class="keyword">String</span> reverso = limpio.<span class="function">split</span>(<span class="string">''</span>).<span class="function">reversed</span>.<span class="function">join</span>(<span class="string">''</span>);
+  <span class="keyword">return</span> limpio == reverso;
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() {
+  <span class="function">print</span>(<span class="function">esPalindromo</span>(<span class="string">'Anita lava la tina'</span>)); <span class="comment">// true</span>
+  <span class="function">print</span>(<span class="function">esPalindromo</span>(<span class="string">'Hola mundo'</span>)); <span class="comment">// false</span>
+  <span class="function">print</span>(<span class="function">esPalindromo</span>(<span class="string">'A man a plan a canal Panama'</span>)); <span class="comment">// true</span>
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Ejercicio 3 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--accent-cyan-light);">
+                            <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px; font-size: 1.3rem;">3.
+                                Lista de Tareas</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Crear un sistema simple de
+                                gestión de tareas.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Agregar tareas</li>
+                                <li>Marcar como completadas</li>
+                                <li>Eliminar tareas</li>
+                                <li>Mostrar todas las tareas</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">class</span> Tarea {
+  <span class="keyword">String</span> titulo;
+  <span class="keyword">bool</span> completada;
+  
+  <span class="function">Tarea</span>(<span class="keyword">this</span>.titulo) : completada = <span class="keyword">false</span>;
+  
+  <span class="keyword">void</span> <span class="function">marcarCompletada</span>() => completada = <span class="keyword">true</span>;
+  
+  <span class="keyword">@override</span>
+  <span class="keyword">String</span> <span class="function">toString</span>() => <span class="string">'[${completada ? "✓" : " "}] $titulo'</span>;
+}
+
+<span class="keyword">class</span> ListaTareas {
+  <span class="keyword">List</span>&lt;Tarea&gt; tareas = [];
+  
+  <span class="keyword">void</span> <span class="function">agregar</span>(<span class="keyword">String</span> titulo) {
+    tareas.<span class="function">add</span>(<span class="function">Tarea</span>(titulo));
+  }
+  
+  <span class="keyword">void</span> <span class="function">completar</span>(<span class="keyword">int</span> indice) {
+    <span class="keyword">if</span> (indice >= <span class="number">0</span> && indice < tareas.<span class="function">length</span>) {
+      tareas[indice].<span class="function">marcarCompletada</span>();
+    }
+  }
+  
+  <span class="keyword">void</span> <span class="function">eliminar</span>(<span class="keyword">int</span> indice) {
+    <span class="keyword">if</span> (indice >= <span class="number">0</span> && indice < tareas.<span class="function">length</span>) {
+      tareas.<span class="function">removeAt</span>(indice);
+    }
+  }
+  
+  <span class="keyword">void</span> <span class="function">mostrar</span>() {
+    <span class="function">print</span>(<span class="string">'\n=== Lista de Tareas ==='</span>);
+    <span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i < tareas.<span class="function">length</span>; i++) {
+      <span class="function">print</span>(<span class="string">'$i. ${tareas[i]}'</span>);
+    }
+  }
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() {
+  <span class="keyword">var</span> lista = <span class="function">ListaTareas</span>();
+  lista.<span class="function">agregar</span>(<span class="string">'Estudiar Dart'</span>);
+  lista.<span class="function">agregar</span>(<span class="string">'Hacer ejercicio'</span>);
+  lista.<span class="function">agregar</span>(<span class="string">'Leer un libro'</span>);
+  lista.<span class="function">mostrar</span>();
+  
+  lista.<span class="function">completar</span>(<span class="number">0</span>);
+  lista.<span class="function">mostrar</span>();
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nivel Intermedio -->
+            <div class="info-box" style="margin-bottom: 50px;">
+                <div class="info-box-content">
+                    <h3 style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 2rem;">🔥</span>
+                        Nivel Intermedio
+                    </h3>
+                    <p style="margin-bottom: 30px;">Ejercicios que requieren comprensión de conceptos más avanzados.</p>
+
+                    <div style="display: grid; gap: 25px;">
+                        <!-- Ejercicio 4 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--dart-cyan);">
+                            <h4 style="color: var(--dart-cyan); margin-bottom: 15px; font-size: 1.3rem;">4. Sistema de
+                                Biblioteca</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Crear un sistema para gestionar
+                                libros y préstamos.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Clase Libro con título, autor, ISBN y disponibilidad</li>
+                                <li>Clase Biblioteca que gestione múltiples libros</li>
+                                <li>Métodos para prestar y devolver libros</li>
+                                <li>Buscar libros por título o autor</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">class</span> Libro {
+  <span class="keyword">final String</span> titulo;
+  <span class="keyword">final String</span> autor;
+  <span class="keyword">final String</span> isbn;
+  <span class="keyword">bool</span> disponible = <span class="keyword">true</span>;
+  
+  <span class="function">Libro</span>({
+    <span class="keyword">required this</span>.titulo,
+    <span class="keyword">required this</span>.autor,
+    <span class="keyword">required this</span>.isbn,
+  });
+  
+  <span class="keyword">@override</span>
+  <span class="keyword">String</span> <span class="function">toString</span>() {
+    <span class="keyword">return</span> <span class="string">'$titulo por $autor [${disponible ? "Disponible" : "Prestado"}]'</span>;
+  }
+}
+
+<span class="keyword">class</span> Biblioteca {
+  <span class="keyword">final List</span>&lt;Libro&gt; libros = [];
+  
+  <span class="keyword">void</span> <span class="function">agregarLibro</span>(Libro libro) {
+    libros.<span class="function">add</span>(libro);
+    <span class="function">print</span>(<span class="string">'Libro agregado: ${libro.titulo}'</span>);
+  }
+  
+  <span class="keyword">bool</span> <span class="function">prestarLibro</span>(<span class="keyword">String</span> isbn) {
+    <span class="keyword">try</span> {
+      <span class="keyword">var</span> libro = libros.<span class="function">firstWhere</span>(
+        (l) => l.isbn == isbn && l.disponible
+      );
+      libro.disponible = <span class="keyword">false</span>;
+      <span class="function">print</span>(<span class="string">'Libro prestado: ${libro.titulo}'</span>);
+      <span class="keyword">return true</span>;
+    } <span class="keyword">catch</span> (e) {
+      <span class="function">print</span>(<span class="string">'Libro no disponible'</span>);
+      <span class="keyword">return false</span>;
+    }
+  }
+  
+  <span class="keyword">void</span> <span class="function">devolverLibro</span>(<span class="keyword">String</span> isbn) {
+    <span class="keyword">try</span> {
+      <span class="keyword">var</span> libro = libros.<span class="function">firstWhere</span>((l) => l.isbn == isbn);
+      libro.disponible = <span class="keyword">true</span>;
+      <span class="function">print</span>(<span class="string">'Libro devuelto: ${libro.titulo}'</span>);
+    } <span class="keyword">catch</span> (e) {
+      <span class="function">print</span>(<span class="string">'Libro no encontrado'</span>);
+    }
+  }
+  
+  <span class="keyword">List</span>&lt;Libro&gt; <span class="function">buscarPorAutor</span>(<span class="keyword">String</span> autor) {
+    <span class="keyword">return</span> libros.<span class="function">where</span>(
+      (l) => l.autor.<span class="function">toLowerCase</span>().<span class="function">contains</span>(autor.<span class="function">toLowerCase</span>())
+    ).<span class="function">toList</span>();
+  }
+  
+  <span class="keyword">void</span> <span class="function">mostrarCatalogo</span>() {
+    <span class="function">print</span>(<span class="string">'\n=== Catálogo de la Biblioteca ==='</span>);
+    <span class="keyword">for</span> (<span class="keyword">var</span> libro <span class="keyword">in</span> libros) {
+      <span class="function">print</span>(libro);
+    }
+  }
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Ejercicio 5 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--dart-cyan);">
+                            <h4 style="color: var(--dart-cyan); margin-bottom: 15px; font-size: 1.3rem;">5. Contador de
+                                Palabras Asíncrono</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Analizar texto de forma
+                                asíncrona.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Simula carga de texto con Future.delayed</li>
+                                <li>Cuenta palabras, caracteres y líneas</li>
+                                <li>Encuentra la palabra más frecuente</li>
+                                <li>Usa async/await correctamente</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">class</span> EstadisticasTexto {
+  <span class="keyword">int</span> palabras = <span class="number">0</span>;
+  <span class="keyword">int</span> caracteres = <span class="number">0</span>;
+  <span class="keyword">int</span> lineas = <span class="number">0</span>;
+  <span class="keyword">String</span> palabraMasFrecuente = <span class="string">''</span>;
+  <span class="keyword">int</span> frecuenciaMaxima = <span class="number">0</span>;
+}
+
+<span class="keyword">Future</span>&lt;<span class="keyword">String</span>&gt; <span class="function">cargarTexto</span>() <span class="keyword">async</span> {
+  <span class="function">print</span>(<span class="string">'Cargando texto...'</span>);
+  <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">2</span>));
+  <span class="keyword">return</span> <span class="string">'''
+    Dart es un lenguaje increíble.
+    Con Dart puedes crear aplicaciones móviles.
+    Dart es moderno y potente.
+  '''</span>;
+}
+
+<span class="keyword">Future</span>&lt;EstadisticasTexto&gt; <span class="function">analizarTexto</span>(<span class="keyword">String</span> texto) <span class="keyword">async</span> {
+  <span class="function">print</span>(<span class="string">'Analizando texto...'</span>);
+  <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">1</span>));
+  
+  <span class="keyword">var</span> stats = <span class="function">EstadisticasTexto</span>();
+  
+  stats.caracteres = texto.<span class="function">length</span>;
+  stats.lineas = texto.<span class="function">split</span>(<span class="string">'\n'</span>).<span class="function">where</span>((l) => l.<span class="function">trim</span>().<span class="function">isNotEmpty</span>).<span class="function">length</span>;
+  
+  <span class="keyword">var</span> palabras = texto
+    .<span class="function">toLowerCase</span>()
+    .<span class="function">replaceAll</span>(<span class="function">RegExp</span>(<span class="string">r'[^\w\s]'</span>), <span class="string">''</span>)
+    .<span class="function">split</span>(<span class="function">RegExp</span>(<span class="string">r'\s+'</span>))
+    .<span class="function">where</span>((p) => p.<span class="function">isNotEmpty</span>)
+    .<span class="function">toList</span>();
+  
+  stats.palabras = palabras.<span class="function">length</span>;
+  
+  <span class="comment">// Contar frecuencia</span>
+  <span class="keyword">Map</span>&lt;<span class="keyword">String</span>, <span class="keyword">int</span>&gt; frecuencias = {};
+  <span class="keyword">for</span> (<span class="keyword">var</span> palabra <span class="keyword">in</span> palabras) {
+    frecuencias[palabra] = (frecuencias[palabra] ?? <span class="number">0</span>) + <span class="number">1</span>;
+  }
+  
+  <span class="keyword">var</span> maxEntry = frecuencias.<span class="function">entries</span>.<span class="function">reduce</span>(
+    (a, b) => a.value > b.value ? a : b
+  );
+  
+  stats.palabraMasFrecuente = maxEntry.key;
+  stats.frecuenciaMaxima = maxEntry.value;
+  
+  <span class="keyword">return</span> stats;
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() <span class="keyword">async</span> {
+  <span class="keyword">var</span> texto = <span class="keyword">await</span> <span class="function">cargarTexto</span>();
+  <span class="keyword">var</span> stats = <span class="keyword">await</span> <span class="function">analizarTexto</span>(texto);
+  
+  <span class="function">print</span>(<span class="string">'\n=== Estadísticas ==='</span>);
+  <span class="function">print</span>(<span class="string">'Palabras: ${stats.palabras}'</span>);
+  <span class="function">print</span>(<span class="string">'Caracteres: ${stats.caracteres}'</span>);
+  <span class="function">print</span>(<span class="string">'Líneas: ${stats.lineas}'</span>);
+  <span class="function">print</span>(<span class="string">'Palabra más frecuente: ${stats.palabraMasFrecuente} (${stats.frecuenciaMaxima} veces)'</span>);
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Ejercicio 6 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--dart-cyan);">
+                            <h4 style="color: var(--dart-cyan); margin-bottom: 15px; font-size: 1.3rem;">6. Generador de
+                                Números con Streams</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Crear un stream que genere
+                                números primos.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Usa async* para crear el stream</li>
+                                <li>Genera números primos hasta un límite</li>
+                                <li>Implementa la lógica para verificar primos</li>
+                                <li>Usa await for para consumir el stream</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">bool</span> <span class="function">esPrimo</span>(<span class="keyword">int</span> n) {
+  <span class="keyword">if</span> (n < <span class="number">2</span>) <span class="keyword">return false</span>;
+  <span class="keyword">if</span> (n == <span class="number">2</span>) <span class="keyword">return true</span>;
+  <span class="keyword">if</span> (n % <span class="number">2</span> == <span class="number">0</span>) <span class="keyword">return false</span>;
+  
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">3</span>; i * i <= n; i += <span class="number">2</span>) {
+    <span class="keyword">if</span> (n % i == <span class="number">0</span>) <span class="keyword">return false</span>;
+  }
+  <span class="keyword">return true</span>;
+}
+
+<span class="keyword">Stream</span>&lt;<span class="keyword">int</span>&gt; <span class="function">generarPrimos</span>(<span class="keyword">int</span> limite) <span class="keyword">async*</span> {
+  <span class="function">print</span>(<span class="string">'Generando números primos hasta $limite...\n'</span>);
+  
+  <span class="keyword">for</span> (<span class="keyword">int</span> n = <span class="number">2</span>; n <= limite; n++) {
+    <span class="keyword">if</span> (<span class="function">esPrimo</span>(n)) {
+      <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(milliseconds: <span class="number">100</span>));
+      <span class="keyword">yield</span> n;
+    }
+  }
+}
+
+<span class="keyword">Stream</span>&lt;<span class="keyword">int</span>&gt; <span class="function">transformarPrimos</span>(<span class="keyword">Stream</span>&lt;<span class="keyword">int</span>&gt; source) <span class="keyword">async*</span> {
+  <span class="keyword">await for</span> (<span class="keyword">var</span> primo <span class="keyword">in</span> source) {
+    <span class="keyword">yield</span> primo * primo; <span class="comment">// Cuadrado de cada primo</span>
+  }
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() <span class="keyword">async</span> {
+  <span class="comment">// Generar y mostrar primos</span>
+  <span class="keyword">var</span> primos = <span class="function">generarPrimos</span>(<span class="number">30</span>);
+  
+  <span class="function">print</span>(<span class="string">'Números primos:'</span>);
+  <span class="keyword">await for</span> (<span class="keyword">var</span> primo <span class="keyword">in</span> primos) {
+    <span class="function">print</span>(primo);
+  }
+  
+  <span class="comment">// Transformar primos</span>
+  <span class="function">print</span>(<span class="string">'\nCuadrados de primos hasta 20:'</span>);
+  <span class="keyword">var</span> cuadrados = <span class="function">transformarPrimos</span>(<span class="function">generarPrimos</span>(<span class="number">20</span>));
+  <span class="keyword">await for</span> (<span class="keyword">var</span> cuadrado <span class="keyword">in</span> cuadrados) {
+    <span class="function">print</span>(cuadrado);
+  }
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nivel Avanzado -->
+            <div class="info-box" style="margin-bottom: 50px;">
+                <div class="info-box-content">
+                    <h3 style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 2rem;">🚀</span>
+                        Nivel Avanzado
+                    </h3>
+                    <p style="margin-bottom: 30px;">Desafíos que combinan múltiples conceptos avanzados de Dart.</p>
+
+                    <div style="display: grid; gap: 25px;">
+                        <!-- Ejercicio 7 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--accent-blue);">
+                            <h4 style="color: var(--accent-blue); margin-bottom: 15px; font-size: 1.3rem;">7. Sistema de
+                                Cache con Generics</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Implementar un sistema de caché
+                                genérico con expiración.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Usa generics para manejar cualquier tipo de dato</li>
+                                <li>Implementa expiración de entradas</li>
+                                <li>Límite de tamaño con política LRU (Least Recently Used)</li>
+                                <li>Métodos get, set, delete y clear</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">class</span> EntradaCache&lt;T&gt; {
+  T valor;
+  <span class="keyword">DateTime</span> expiracion;
+  <span class="keyword">DateTime</span> ultimoAcceso;
+  
+  <span class="function">EntradaCache</span>(<span class="keyword">this</span>.valor, <span class="function">Duration</span> ttl)
+    : expiracion = <span class="function">DateTime</span>.<span class="function">now</span>().<span class="function">add</span>(ttl),
+      ultimoAcceso = <span class="function">DateTime</span>.<span class="function">now</span>();
+  
+  <span class="keyword">bool</span> <span class="keyword">get</span> <span class="function">estaExpirada</span> => <span class="function">DateTime</span>.<span class="function">now</span>().<span class="function">isAfter</span>(expiracion);
+  
+  <span class="keyword">void</span> <span class="function">actualizarAcceso</span>() {
+    ultimoAcceso = <span class="function">DateTime</span>.<span class="function">now</span>();
+  }
+}
+
+<span class="keyword">class</span> Cache&lt;K, V&gt; {
+  <span class="keyword">final int</span> capacidadMaxima;
+  <span class="keyword">final Map</span>&lt;K, EntradaCache&lt;V&gt;&gt; _cache = {};
+  
+  <span class="function">Cache</span>({<span class="keyword">this</span>.capacidadMaxima = <span class="number">100</span>});
+  
+  <span class="keyword">void</span> <span class="function">set</span>(K clave, V valor, {<span class="function">Duration</span> ttl = <span class="keyword">const</span> <span class="function">Duration</span>(minutes: <span class="number">5</span>)}) {
+    <span class="comment">// Limpiar expirados</span>
+    <span class="function">_limpiarExpirados</span>();
+    
+    <span class="comment">// Si está lleno, eliminar el menos usado</span>
+    <span class="keyword">if</span> (_cache.<span class="function">length</span> >= capacidadMaxima && !_cache.<span class="function">containsKey</span>(clave)) {
+      <span class="function">_eliminarMenosUsado</span>();
+    }
+    
+    _cache[clave] = <span class="function">EntradaCache</span>(valor, ttl);
+  }
+  
+  V? <span class="function">get</span>(K clave) {
+    <span class="keyword">var</span> entrada = _cache[clave];
+    
+    <span class="keyword">if</span> (entrada == <span class="keyword">null</span>) <span class="keyword">return null</span>;
+    
+    <span class="keyword">if</span> (entrada.<span class="function">estaExpirada</span>) {
+      _cache.<span class="function">remove</span>(clave);
+      <span class="keyword">return null</span>;
+    }
+    
+    entrada.<span class="function">actualizarAcceso</span>();
+    <span class="keyword">return</span> entrada.valor;
+  }
+  
+  <span class="keyword">void</span> <span class="function">delete</span>(K clave) {
+    _cache.<span class="function">remove</span>(clave);
+  }
+  
+  <span class="keyword">void</span> <span class="function">clear</span>() {
+    _cache.<span class="function">clear</span>();
+  }
+  
+  <span class="keyword">int</span> <span class="keyword">get</span> <span class="function">size</span> => _cache.<span class="function">length</span>;
+  
+  <span class="keyword">void</span> <span class="function">_limpiarExpirados</span>() {
+    _cache.<span class="function">removeWhere</span>((key, entrada) => entrada.<span class="function">estaExpirada</span>);
+  }
+  
+  <span class="keyword">void</span> <span class="function">_eliminarMenosUsado</span>() {
+    <span class="keyword">if</span> (_cache.<span class="function">isEmpty</span>) <span class="keyword">return</span>;
+    
+    <span class="keyword">var</span> menosUsado = _cache.<span class="function">entries</span>.<span class="function">reduce</span>(
+      (a, b) => a.value.ultimoAcceso.<span class="function">isBefore</span>(b.value.ultimoAcceso) ? a : b
+    );
+    
+    _cache.<span class="function">remove</span>(menosUsado.key);
+  }
+  
+  <span class="keyword">void</span> <span class="function">mostrarEstadisticas</span>() {
+    <span class="function">print</span>(<span class="string">'\n=== Cache Statistics ==='</span>);
+    <span class="function">print</span>(<span class="string">'Entradas: ${_cache.<span class="function">length</span>}/$capacidadMaxima'</span>);
+    <span class="function">print</span>(<span class="string">'Claves: ${_cache.<span class="function">keys</span>.<span class="function">toList</span>()}'</span>);
+  }
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() <span class="keyword">async</span> {
+  <span class="keyword">var</span> cache = Cache&lt;<span class="keyword">String</span>, <span class="keyword">String</span>&gt;(capacidadMaxima: <span class="number">3</span>);
+  
+  cache.<span class="function">set</span>(<span class="string">'usuario:1'</span>, <span class="string">'Juan'</span>, ttl: <span class="function">Duration</span>(seconds: <span class="number">3</span>));
+  cache.<span class="function">set</span>(<span class="string">'usuario:2'</span>, <span class="string">'Ana'</span>);
+  cache.<span class="function">set</span>(<span class="string">'usuario:3'</span>, <span class="string">'Pedro'</span>);
+  
+  <span class="function">print</span>(<span class="string">'Valor: ${cache.<span class="function">get</span>(<span class="string">'usuario:1'</span>)}'</span>);
+  
+  cache.<span class="function">mostrarEstadisticas</span>();
+  
+  <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">4</span>));
+  
+  <span class="function">print</span>(<span class="string">'\nDespués de 4 segundos:'</span>);
+  <span class="function">print</span>(<span class="string">'Valor expirado: ${cache.<span class="function">get</span>(<span class="string">'usuario:1'</span>)}'</span>);
+  cache.<span class="function">mostrarEstadisticas</span>();
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Ejercicio 8 -->
+                        <div
+                            style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border-left: 4px solid var(--accent-blue);">
+                            <h4 style="color: var(--accent-blue); margin-bottom: 15px; font-size: 1.3rem;">8. Máquina de
+                                Estados Reactiva</h4>
+                            <p style="margin-bottom: 15px;"><strong>Objetivo:</strong> Crear una máquina de estados con
+                                Streams y pattern matching.</p>
+                            <p style="margin-bottom: 15px;"><strong>Requisitos:</strong></p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; color: var(--text-secondary);">
+                                <li>Define múltiples estados (Idle, Loading, Success, Error)</li>
+                                <li>Transiciones controladas entre estados</li>
+                                <li>Emite eventos a través de Streams</li>
+                                <li>Usa sealed classes para type-safety</li>
+                            </ul>
+                            <details style="cursor: pointer;">
+                                <summary style="color: var(--dart-cyan); font-weight: 600; margin-bottom: 10px;">💡 Ver
+                                    solución</summary>
+                                <div class="code-block" style="margin-top: 15px;">
+                                    <pre><code><span class="keyword">import</span> <span class="string">'dart:async'</span>;
+
+<span class="comment">// Estados sellados para type-safety</span>
+<span class="keyword">sealed class</span> Estado {}
+
+<span class="keyword">class</span> Idle <span class="keyword">extends</span> Estado {}
+
+<span class="keyword">class</span> Loading <span class="keyword">extends</span> Estado {
+  <span class="keyword">final String</span> mensaje;
+  <span class="function">Loading</span>(<span class="keyword">this</span>.mensaje);
+}
+
+<span class="keyword">class</span> Success&lt;T&gt; <span class="keyword">extends</span> Estado {
+  <span class="keyword">final</span> T datos;
+  <span class="function">Success</span>(<span class="keyword">this</span>.datos);
+}
+
+<span class="keyword">class</span> Error <span class="keyword">extends</span> Estado {
+  <span class="keyword">final String</span> mensaje;
+  <span class="function">Error</span>(<span class="keyword">this</span>.mensaje);
+}
+
+<span class="comment">// Máquina de estados</span>
+<span class="keyword">class</span> MaquinaEstados {
+  <span class="keyword">final</span> _controller = StreamController&lt;Estado&gt;.<span class="function">broadcast</span>();
+  Estado _estadoActual = <span class="function">Idle</span>();
+  
+  <span class="keyword">Stream</span>&lt;Estado&gt; <span class="keyword">get</span> <span class="function">stream</span> => _controller.<span class="function">stream</span>;
+  Estado <span class="keyword">get</span> <span class="function">estadoActual</span> => _estadoActual;
+  
+  <span class="keyword">void</span> <span class="function">transicion</span>(Estado nuevoEstado) {
+    <span class="keyword">if</span> (<span class="function">_esTransicionValida</span>(_estadoActual, nuevoEstado)) {
+      _estadoActual = nuevoEstado;
+      _controller.<span class="function">add</span>(nuevoEstado);
+      <span class="function">_logTransicion</span>(nuevoEstado);
+    } <span class="keyword">else</span> {
+      <span class="function">print</span>(<span class="string">'❌ Transición inválida'</span>);
+    }
+  }
+  
+  <span class="keyword">bool</span> <span class="function">_esTransicionValida</span>(Estado actual, Estado nuevo) {
+    <span class="keyword">return switch</span> (actual) {
+      Idle() => nuevo <span class="keyword">is</span> Loading,
+      Loading() => nuevo <span class="keyword">is</span> Success || nuevo <span class="keyword">is</span> Error,
+      Success() => nuevo <span class="keyword">is</span> Loading || nuevo <span class="keyword">is</span> Idle,
+      Error() => nuevo <span class="keyword">is</span> Loading || nuevo <span class="keyword">is</span> Idle,
+    };
+  }
+  
+  <span class="keyword">void</span> <span class="function">_logTransicion</span>(Estado estado) {
+    <span class="keyword">switch</span> (estado) {
+      <span class="keyword">case</span> Idle():
+        <span class="function">print</span>(<span class="string">'💤 Estado: Idle'</span>);
+      <span class="keyword">case</span> Loading(mensaje: <span class="keyword">var</span> msg):
+        <span class="function">print</span>(<span class="string">'⏳ Cargando: $msg'</span>);
+      <span class="keyword">case</span> Success(datos: <span class="keyword">var</span> data):
+        <span class="function">print</span>(<span class="string">'✅ Éxito: $data'</span>);
+      <span class="keyword">case</span> Error(mensaje: <span class="keyword">var</span> msg):
+        <span class="function">print</span>(<span class="string">'❌ Error: $msg'</span>);
+    }
+  }
+  
+  <span class="keyword">Future</span>&lt;<span class="keyword">void</span>&gt; <span class="function">cargarDatos</span>() <span class="keyword">async</span> {
+    <span class="function">transicion</span>(<span class="function">Loading</span>(<span class="string">'Obteniendo datos...'</span>));
+    
+    <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">2</span>));
+    
+    <span class="comment">// Simular éxito o error aleatoriamente</span>
+    <span class="keyword">if</span> (<span class="function">DateTime</span>.<span class="function">now</span>().second % <span class="number">2</span> == <span class="number">0</span>) {
+      <span class="function">transicion</span>(Success&lt;<span class="keyword">Map</span>&gt;({<span class="string">'id'</span>: <span class="number">1</span>, <span class="string">'nombre'</span>: <span class="string">'Datos de prueba'</span>}));
+    } <span class="keyword">else</span> {
+      <span class="function">transicion</span>(<span class="function">Error</span>(<span class="string">'No se pudieron cargar los datos'</span>));
+    }
+  }
+  
+  <span class="keyword">void</span> <span class="function">reiniciar</span>() {
+    <span class="function">transicion</span>(<span class="function">Idle</span>());
+  }
+  
+  <span class="keyword">void</span> <span class="function">dispose</span>() {
+    _controller.<span class="function">close</span>();
+  }
+}
+
+<span class="keyword">void</span> <span class="function">main</span>() <span class="keyword">async</span> {
+  <span class="keyword">var</span> maquina = <span class="function">MaquinaEstados</span>();
+  
+  <span class="comment">// Escuchar cambios de estado</span>
+  maquina.<span class="function">stream</span>.<span class="function">listen</span>((estado) {
+    <span class="function">print</span>(<span class="string">'📡 Cambio detectado: ${estado.<span class="function">runtimeType</span>}'</span>);
+  });
+  
+  <span class="keyword">await</span> maquina.<span class="function">cargarDatos</span>();
+  <span class="keyword">await</span> Future.<span class="function">delayed</span>(<span class="function">Duration</span>(seconds: <span class="number">1</span>));
+  
+  maquina.<span class="function">reiniciar</span>();
+  <span class="keyword">await</span> maquina.<span class="function">cargarDatos</span>();
+  
+  maquina.<span class="function">dispose</span>();
+}</code></pre>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Retos Adicionales -->
+            <div style="background: var(--bg-tertiary); padding: 40px; border-radius: 20px; margin-top: 50px;">
+                <h3 style="color: var(--dart-cyan); font-size: 2rem; margin-bottom: 30px; text-align: center;">
+                    💪 Retos Adicionales para Maestría
+                </h3>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px;">
+                        <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px;">🎯 API REST Client</h4>
+                        <p style="color: var(--text-secondary);">Crea un cliente HTTP que consuma una API pública,
+                            maneje errores, implemente retry logic y cache de respuestas.</p>
+                    </div>
+
+                    <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px;">
+                        <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px;">🎮 Juego de Consola</h4>
+                        <p style="color: var(--text-secondary);">Desarrolla un juego interactivo (ahorcado, tres en
+                            raya) con gestión de estado, puntuación y guardado de partidas.</p>
+                    </div>
+
+                    <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px;">
+                        <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px;">📊 Analizador de CSV</h4>
+                        <p style="color: var(--text-secondary);">Lee archivos CSV grandes de forma eficiente, calcula
+                            estadísticas, filtra datos y exporta resultados en diferentes formatos.</p>
+                    </div>
+
+                    <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px;">
+                        <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px;">🤖 Chatbot Simple</h4>
+                        <p style="color: var(--text-secondary);">Implementa un chatbot con reconocimiento de
+                            intenciones, respuestas contextuales y aprendizaje de nuevas respuestas.</p>
+                    </div>
+
+                    <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px;">
+                        <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px;">🔐 Sistema de Autenticación
+                        </h4>
+                        <p style="color: var(--text-secondary);">Crea un sistema con hash de contraseñas, tokens JWT,
+                            roles de usuario y manejo seguro de sesiones.</p>
+                    </div>
+
+                    <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px;">
+                        <h4 style="color: var(--accent-cyan-light); margin-bottom: 15px;">📝 Editor de Markdown</h4>
+                        <p style="color: var(--text-secondary);">Construye un parser de Markdown que convierta texto a
+                            HTML con soporte para sintaxis extendida y preview en tiempo real.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusión -->
+        <section class="fade-in">
+            <h2 class="section-title">Conclusión</h2>
+
+            <div class="info-box">
+                <div class="info-box-content">
+                    <p style="font-size: 1.15rem; line-height: 1.9;">
+                        Dart es mucho más que "el lenguaje de Flutter". Es un lenguaje moderno, potente y versátil que
+                        combina lo mejor de los lenguajes establecidos con innovaciones que facilitan el desarrollo de
+                        aplicaciones de alta calidad. Su sistema de tipos sólido previene errores, su rendimiento es
+                        excepcional, y su ecosistema está en constante crecimiento.
+                    </p>
+                    <br>
+                    <p style="font-size: 1.15rem; line-height: 1.9;">
+                        Ya sea que quieras crear la próxima gran app móvil, una aplicación web interactiva, software de
+                        escritorio o incluso servicios backend, Dart te proporciona las herramientas necesarias para
+                        hacerlo de manera eficiente y profesional. Su enfoque en la productividad del desarrollador,
+                        combinado con su capacidad multiplataforma, lo convierte en una elección inteligente para
+                        proyectos modernos.
+                    </p>
+                    <br>
+                    <p
+                        style="font-size: 1.2rem; color: var(--dart-cyan); font-weight: 600; text-align: center; margin-top: 30px;">
+                        ¡Es hora de empezar a programar con Dart! 🚀
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p style="font-size: 1.3rem; margin-bottom: 10px;">Dart - Optimizado para Clientes</p>
+        <p>Desarrollado por Google | Open Source | Multiplataforma</p>
+
+        <div class="footer-links">
+            <a href="https://dart.dev" target="_blank">Sitio Oficial</a>
+            <a href="https://pub.dev" target="_blank">Paquetes</a>
+            <a href="https://dart.dev/guides" target="_blank">Guías</a>
+            <a href="https://api.dart.dev" target="_blank">API Docs</a>
+            <a href="https://github.com/dart-lang" target="_blank">GitHub</a>
+        </div>
+
+        <p style="margin-top: 40px; font-size: 0.9rem; opacity: 0.7;">
+            © 2025 - Guía creada para la comunidad de desarrolladores
+        </p>
+    </footer>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script>
+        // Intersection Observer para animaciones al hacer scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Scroll suave para enlaces internos
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    
